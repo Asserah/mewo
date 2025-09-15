@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول النص العربي إلى لغة الميو 🐱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .cat-emoji {
+            font-size: 3em;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50px;
+            padding: 5px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-label {
+            display: block;
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .convert-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-label {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .result-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid #667eea;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 80px;
+            font-size: 1.1em;
+            color: #333;
+            word-wrap: break-word;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .copy-success {
+            background: #17a2b8 !important;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .examples {
+            margin-top: 30px;
+            text-align: right;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .examples-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .example-item {
+            margin: 10px 0;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .example-item:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .example-original {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .example-meow {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .title {
+                font-size: 2em;
+            }
+            
+            .cat-emoji {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="cat-emoji">🐱</div>
+            <h1 class="title">محول لغة الميو</h1>
+            <p class="subtitle">حول أي نص عربي إلى لغة الميو الممتعة!</p>
+        </div>
+
+        <div class="input-section">
+            <div class="mode-selector">
+                <button class="mode-btn active" id="arabicToMeowBtn" onclick="switchMode('arabicToMeow')">
+                    عربي → ميو
+                </button>
+                <button class="mode-btn" id="meowToArabicBtn" onclick="switchMode('meowToArabic')">
+                    ميو → عربي
+                </button>
+            </div>
+            
+            <label class="input-label" id="inputLabel" for="textInput">اكتب النص العربي هنا:</label>
+            <textarea 
+                id="textInput" 
+                class="text-input" 
+                placeholder="مثال: مرحبا بالعالم" 
+                rows="3"
+            ></textarea>
+            <button class="convert-btn" id="convertBtn" onclick="convertText()">تحويل إلى الميو 🐾</button>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-label" id="resultLabel">النتيجة بلغة الميو:</div>
+            <div class="result-box" id="resultBox"></div>
+            <button class="copy-btn" id="copyBtn" onclick="copyResult()">نسخ النتيجة 📋</button>
+        </div>
+
+        <div class="examples" id="examplesSection">
+            <div class="examples-title">أمثلة سريعة (اضغط لتجربة):</div>
+            <div id="arabicExamples">
+                <div class="example-item" onclick="useExample('مرحبا')">
+                    <div class="example-original">مرحبا</div>
+                    <div class="example-meow">ميوم ميور ميوح ميوو ميو</div>
+                </div>
+                <div class="example-item" onclick="useExample('كيف حالك')">
+                    <div class="example-original">كيف حالك</div>
+                    <div class="example-meow">ميوك مييييو ميوف _ ميوح ميو ميول ميوك</div>
+                </div>
+                <div class="example-item" onclick="useExample('القط الجميل')">
+                    <div class="example-original">القط الجميل</div>
+                    <div class="example-meow">ميو ميول ميوق ميوط _ ميو ميول ميييو ميوم مييييو ميول</div>
+                </div>
+            </div>
+            
+            <div id="meowExamples" style="display: none;">
+                <div class="example-item" onclick="useExample('ميوم ميور ميوح ميوو ميو')">
+                    <div class="example-original">ميوم ميور ميوح ميوو ميو</div>
+                    <div class="example-meow">مرحبا</div>
+                </div>
+                <div class="example-item" onclick="useExample('ميوك مييييو ميوف _ ميوح ميو ميول ميوك')">
+                    <div class="example-original">ميوك مييييو ميوف _ ميوح ميو ميول ميوك</div>
+                    <div class="example-meow">كيف حالك</div>
+                </div>
+                <div class="example-item" onclick="useExample('ميو ميول ميوق ميوط _ ميو ميول ميييو ميوم مييييو ميول')">
+                    <div class="example-original">ميو ميول ميوق ميوط _ ميو ميول ميييو ميوم مييييو ميول</div>
+                    <div class="example-meow">القط الجميل</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // قاموس التحويل من الحروف العربية إلى لغة الميو
+        const arabicToMeowDict = {
+            'ا': 'ميو',
+            'ب': 'ميوو',
+            'ت': 'ميووو',
+            'ث': 'ميوووو',
+            'ج': 'ميييو',
+            'ح': 'ميوح',
+            'خ': 'ميوخ',
+            'د': 'ميود',
+            'ذ': 'ميوذ',
+            'ر': 'ميور',
+            'ز': 'ميوز',
+            'س': 'ميوس',
+            'ش': 'ميوش',
+            'ص': 'ميوص',
+            'ض': 'ميوض',
+            'ط': 'ميوط',
+            'ظ': 'ميوظ',
+            'ع': 'ميوع',
+            'غ': 'ميوغ',
+            'ف': 'ميوف',
+            'ق': 'ميوق',
+            'ك': 'ميوك',
+            'ل': 'ميول',
+            'م': 'ميوم',
+            'ن': 'ميون',
+            'ه': 'ميوه',
+            'هـ': 'ميوه',
+            'ة': 'ميوه',
+            'و': 'ميوووه',
+            'ي': 'مييييو',
+            'ى': 'مييييو',
+            'ء': 'ميو',
+            'أ': 'ميو',
+            'إ': 'ميو',
+            'آ': 'ميو',
+            'ئ': 'مييييو',
+            'ؤ': 'ميوووه',
+        };
+
+        // قاموس التحويل العكسي من لغة الميو إلى العربية
+        const meowToArabicDict = {
+            'ميو': 'ا',
+            'ميوو': 'ب',
+            'ميووو': 'ت',
+            'ميوووو': 'ث',
+            'ميييو': 'ج',
+            'ميوح': 'ح',
+            'ميوخ': 'خ',
+            'ميود': 'د',
+            'ميوذ': 'ذ',
+            'ميور': 'ر',
+            'ميوز': 'ز',
+            'ميوس': 'س',
+            'ميوش': 'ش',
+            'ميوص': 'ص',
+            'ميوض': 'ض',
+            'ميوط': 'ط',
+            'ميوظ': 'ظ',
+            'ميوع': 'ع',
+            'ميوغ': 'غ',
+            'ميوف': 'ف',
+            'ميوق': 'ق',
+            'ميوك': 'ك',
+            'ميول': 'ل',
+            'ميوم': 'م',
+            'ميون': 'ن',
+            'ميوه': 'ه',
+            'ميوووه': 'و',
+            'مييييو': 'ي',
+        };
+
+        let currentMode = 'arabicToMeow';
+
+        function arabicToMeow(text) {
+            let result = "";
+            
+            for (let char of text) {
+                if (arabicToMeowDict[char]) {
+                    result += arabicToMeowDict[char] + " ";
+                } else if (char === ' ') {
+                    result += "_ ";
+                } else if ('.,!?؟،؛:'.includes(char)) {
+                    result += char + " ";
+                } else {
+                    result += char + " ";
+                }
+            }
+            
+            return result.trim();
+        }
+
+        function meowToArabic(text) {
+            // تقسيم النص إلى كلمات باستخدام _
+            const words = text.split('_');
+            let result = "";
+            
+            for (let word of words) {
+                // تقسيم كل كلمة إلى عناصر منفصلة
+                const elements = word.trim().split(/\s+/);
+                let wordResult = "";
+                
+                for (let element of elements) {
+                    element = element.trim();
+                    if (meowToArabicDict[element]) {
+                        wordResult += meowToArabicDict[element];
+                    } else if (element && !'.,!?؟،؛:'.includes(element)) {
+                        wordResult += element; // للرموز وعلامات الترقيم
+                    }
+                }
+                
+                result += wordResult + " ";
+            }
+            
+            return result.trim();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const arabicBtn = document.getElementById('arabicToMeowBtn');
+            const meowBtn = document.getElementById('meowToArabicBtn');
+            const inputLabel = document.getElementById('inputLabel');
+            const textInput = document.getElementById('textInput');
+            const convertBtn = document.getElementById('convertBtn');
+            const resultLabel = document.getElementById('resultLabel');
+            const arabicExamples = document.getElementById('arabicExamples');
+            const meowExamples = document.getElementById('meowExamples');
+            
+            if (mode === 'arabicToMeow') {
+                arabicBtn.classList.add('active');
+                meowBtn.classList.remove('active');
+                inputLabel.textContent = 'اكتب النص العربي هنا:';
+                textInput.placeholder = 'مثال: مرحبا بالعالم';
+                convertBtn.textContent = 'تحويل إلى الميو 🐾';
+                resultLabel.textContent = 'النتيجة بلغة الميو:';
+                arabicExamples.style.display = 'block';
+                meowExamples.style.display = 'none';
+            } else {
+                meowBtn.classList.add('active');
+                arabicBtn.classList.remove('active');
+                inputLabel.textContent = 'اكتب النص بلغة الميو هنا:';
+                textInput.placeholder = 'مثال: ميوم ميور ميوح ميوو ميو';
+                convertBtn.textContent = 'تحويل إلى العربية 📝';
+                resultLabel.textContent = 'النتيجة بالعربية:';
+                arabicExamples.style.display = 'none';
+                meowExamples.style.display = 'block';
+            }
+            
+            // مسح المحتوى السابق
+            textInput.value = '';
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        function convertText() {
+            const input = document.getElementById('textInput').value.trim();
+            const resultSection = document.getElementById('resultSection');
+            const resultBox = document.getElementById('resultBox');
+
+            if (!input) {
+                alert('يرجى إدخال نص للتحويل! 🐱');
+                return;
+            }
+
+            let result;
+            if (currentMode === 'arabicToMeow') {
+                result = arabicToMeow(input);
+            } else {
+                result = meowToArabic(input);
+            }
+            
+            resultBox.textContent = result;
+            resultSection.style.display = 'block';
+            
+            // تأثير انزلاق للنتيجة
+            resultSection.style.opacity = '0';
+            resultSection.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                resultSection.style.transition = 'all 0.5s ease';
+                resultSection.style.opacity = '1';
+                resultSection.style.transform = 'translateY(0)';
+            }, 100);
+        }
+
+        function copyResult() {
+            const resultBox = document.getElementById('resultBox');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            if (resultBox.textContent) {
+                navigator.clipboard.writeText(resultBox.textContent).then(() => {
+                    copyBtn.textContent = 'تم النسخ! ✅';
+                    copyBtn.classList.add('copy-success');
+                    
+                    setTimeout(() => {
+                        copyBtn.textContent = 'نسخ النتيجة 📋';
+                        copyBtn.classList.remove('copy-success');
+                    }, 2000);
+                });
+            }
+        }
+
+        function useExample(text) {
+            document.getElementById('textInput').value = text;
+            convertText();
+        }
+
+        // تحويل تلقائي عند الضغط على Enter
+        document.getElementById('textInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                convertText();
+            }
+        });
+
+        // تأثيرات إضافية
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(30px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.8s ease';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 200);
+        });
+    </script>
+</body>
+</html>
